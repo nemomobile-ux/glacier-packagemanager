@@ -26,6 +26,7 @@ import "../components"
 Page {
     id: orphansPage
     property var orphansListModel: []
+    property bool loading: true
 
     headerTools: HeaderToolsLayout {
         id: tools
@@ -74,7 +75,7 @@ Page {
         Label{
             id: orphansLabel
             anchors.centerIn: parent
-            text: qsTr("Loading orphaned packages list")
+            text: orphansPage.loading ? qsTr("Loading orphaned packages list") : qsTr("No orphaned packages")
             visible: orphansListModel.length == 0
         }
     }
@@ -88,6 +89,7 @@ Page {
 
         function onGetOrphansPackagesReady(packages) {
             orphansPage.orphansListModel = packages
+            orphansPage.loading = false
         }
     }
 }
