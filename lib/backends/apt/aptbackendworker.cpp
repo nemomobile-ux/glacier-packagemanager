@@ -387,6 +387,7 @@ void AptBackendWorker::doInstall(const QString& packageName)
         emit dbRefreshed();
     } else {
         qWarning() << "Install failed for" << packageName;
+        emit dbRefreshed();
     }
 }
 
@@ -402,6 +403,7 @@ void AptBackendWorker::doRemove(const QString& packageName)
         emit dbRefreshed();
     } else {
         qWarning() << "Remove failed for" << packageName;
+        emit dbRefreshed();
     }
 }
 
@@ -412,6 +414,7 @@ void AptBackendWorker::doUpgrade(const QString& packageName)
             emit dbRefreshed();
         } else {
             qWarning() << "Upgrade all failed";
+            emit dbRefreshed();
         }
         return;
     }
@@ -420,6 +423,7 @@ void AptBackendWorker::doUpgrade(const QString& packageName)
         emit dbRefreshed();
     } else {
         qWarning() << "Upgrade failed for" << packageName;
+        emit dbRefreshed();
     }
 }
 

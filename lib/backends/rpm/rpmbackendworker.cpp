@@ -348,6 +348,7 @@ void RpmBackendWorker::doInstall(const QString& packageName)
         emit dbRefreshed();
     } else {
         qWarning() << "Install failed for" << packageName;
+        emit dbRefreshed();
     }
 }
 
@@ -364,6 +365,7 @@ void RpmBackendWorker::doRemove(const QString& packageName)
         emit dbRefreshed();
     } else {
         qWarning() << "Remove failed for" << packageName;
+        emit dbRefreshed();
     }
 }
 
@@ -375,6 +377,7 @@ void RpmBackendWorker::doUpgrade(const QString& packageName)
             emit dbRefreshed();
         } else {
             qWarning() << "Upgrade all failed";
+            emit dbRefreshed();
         }
         return;
     }
@@ -384,6 +387,7 @@ void RpmBackendWorker::doUpgrade(const QString& packageName)
         emit dbRefreshed();
     } else {
         qWarning() << "Upgrade failed for" << packageName;
+        emit dbRefreshed();
     }
 }
 
