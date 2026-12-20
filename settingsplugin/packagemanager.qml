@@ -53,10 +53,6 @@ Page {
         id: pkgDb
     }
 
-    ListModel {
-        id: policyModel
-    }
-
     Flickable {
         anchors.fill: parent
         contentHeight: contentColumn.height + Theme.itemSpacingLarge * 2
@@ -76,24 +72,10 @@ Page {
                 width: parent.width
             }
 
-            GlacierRoller {
-                id: policyRoller
-                width: parent.width
-                label: qsTr("Allow updates on")
-                model: policyModel
-                delegate: GlacierRollerItem {
-                    Text {
-                        text: name
-                        color: Theme.textColor
-                        font.pixelSize: Theme.fontSizeMedium
-                        font.bold: (policyRoller.activated && policyRoller.currentIndex === index)
-                        verticalAlignment: Text.AlignVCenter
-                        height: policyRoller.itemHeight
-                    }
-                }
-                onSelect: {
-                    connectionPolicyValue.value = policyModel.get(currentIndex).value
-                }
+            RightCheckBox {
+                label: qsTr("Use mobile data")
+                checked: connectionPolicyValue.value === "any"
+                onClicked: connectionPolicyValue.value = checked ? "any" : "wifiEthernet"
             }
 
             Label {
@@ -186,14 +168,6 @@ Page {
     }
 
     Component.onCompleted: {
-        policyModel.append({ name: qsTr("Wi-Fi and Ethernet only"), value: "wifiEthernet" })
-        policyModel.append({ name: qsTr("Any connection (including mobile)"), value: "any" })
-        for (var i = 0; i < policyModel.count; ++i) {
-            if (policyModel.get(i).value === connectionPolicyValue.value) {
-                policyRoller.currentIndex = i
-                break
-            }
-        }
         pkgDb.listRepositories()
     }
 }
