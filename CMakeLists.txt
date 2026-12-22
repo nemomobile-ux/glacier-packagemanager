@@ -20,6 +20,7 @@ find_package(Glacier 0.8.0 COMPONENTS App REQUIRED)
 find_package(PkgConfig)
 
 option(BUILD_SETTINGS_PLUGIN "Build Glacier Settings plugin" ON)
+option(BUILD_TESTS "Build the tests" OFF)
 
 add_subdirectory(lib)
 add_subdirectory(src)
@@ -28,6 +29,10 @@ if(BUILD_SETTINGS_PLUGIN)
     add_subdirectory(settingsplugin)
 endif()
 #add_subdirectory(pamac)
+if(BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
 # Translations
 file(GLOB TS_FILES translations/*.ts)

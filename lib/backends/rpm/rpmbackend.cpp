@@ -39,6 +39,9 @@ RpmBackend::RpmBackend()
     connect(this, &RpmBackend::requestGetOrphansPackages, m_worker, &RpmBackendWorker::doGetOrphansPackages, Qt::QueuedConnection);
     connect(this, &RpmBackend::requestGetPackage, m_worker, &RpmBackendWorker::doGetPackage, Qt::QueuedConnection);
     connect(this, &RpmBackend::requestListRepositories, m_worker, &RpmBackendWorker::doListRepositories, Qt::QueuedConnection);
+    connect(this, &RpmBackend::requestAddRepository, m_worker, &RpmBackendWorker::doAddRepository, Qt::QueuedConnection);
+    connect(this, &RpmBackend::requestRemoveRepository, m_worker, &RpmBackendWorker::doRemoveRepository, Qt::QueuedConnection);
+    connect(this, &RpmBackend::requestSetRepositoryEnabled, m_worker, &RpmBackendWorker::doSetRepositoryEnabled, Qt::QueuedConnection);
     connect(this, &RpmBackend::requestInstall, m_worker, &RpmBackendWorker::doInstall, Qt::QueuedConnection);
     connect(this, &RpmBackend::requestInstallFromLocalFile, m_worker, &RpmBackendWorker::doInstallFromLocalFile, Qt::QueuedConnection);
     connect(this, &RpmBackend::requestRemove, m_worker, &RpmBackendWorker::doRemove, Qt::QueuedConnection);
@@ -98,6 +101,21 @@ void RpmBackend::getPackage(const QString& name)
 void RpmBackend::listRepositories()
 {
     emit requestListRepositories();
+}
+
+void RpmBackend::addRepository(const QString& url, const QString& name)
+{
+    emit requestAddRepository(url, name);
+}
+
+void RpmBackend::removeRepository(const QString& id)
+{
+    emit requestRemoveRepository(id);
+}
+
+void RpmBackend::setRepositoryEnabled(const QString& id, bool enabled)
+{
+    emit requestSetRepositoryEnabled(id, enabled);
 }
 
 void RpmBackend::install(QString packageName)
