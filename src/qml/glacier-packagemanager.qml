@@ -21,6 +21,7 @@ import QtQuick
 import Nemo.Controls
 
 import "pages"
+import "components"
 
 import Glacier.PackageManager
 
@@ -32,6 +33,10 @@ ApplicationWindow {
 
     PackageDatabase{
         id: pkgDb
+    }
+
+    TransactionNotification {
+        database: pkgDb
     }
 
 /*    HistoryItemModel{
