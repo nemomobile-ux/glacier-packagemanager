@@ -96,7 +96,7 @@ Page {
 
                     actions: [
                         ActionButton {
-                            iconSource: modelData.enabled ? "image://theme/checkbox-checked" : "image://theme/checkbox-unchecked"
+                            iconSource: modelData.enabled ? "image://theme/check-square-o" : "image://theme/square-o"
                             onClicked: pkgDb.setRepositoryEnabled(modelData.id, !modelData.enabled, modelData.backend)
                         },
                         ActionButton {
