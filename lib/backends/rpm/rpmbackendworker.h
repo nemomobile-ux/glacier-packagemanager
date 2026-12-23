@@ -35,6 +35,9 @@ public slots:
     void doGetOrphansPackages();
     void doGetPackage(const QString& name);
     void doListRepositories();
+    void doAddRepository(const QString& url, const QString& name);
+    void doRemoveRepository(const QString& id);
+    void doSetRepositoryEnabled(const QString& id, bool enabled);
     void doInstall(const QString& packageName);
     void doInstallFromLocalFile(const QString& patch);
     void doRemove(const QString& packageName);

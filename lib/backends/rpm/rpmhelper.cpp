@@ -23,12 +23,14 @@
 #include <zypp/RepoManager.h>
 #include <zypp/ResPool.h>
 #include <zypp/ResPoolProxy.h>
+#include <zypp/Url.h>
 #include <zypp/ZYpp.h>
 #include <zypp/ZYppCommit.h>
 #include <zypp/ZYppFactory.h>
 #include <zypp/base/Exception.h>
 #include <zypp/ui/Selectable.h>
 
+#include <cctype>
 #include <iostream>
 #include <string>
 
@@ -224,10 +226,76 @@ static int runUpdate()
     return 0;
 }
 
+// The alias names the .repo file: letters, digits, '-', '_' and '.' only
+static std::string repoAlias(const std::string& name, const std::string& url)
+{
+    std::string alias = name.empty() ? zypp::Url(url).getHost() + zypp::Url(url).getPathName() : name;
+    for (char& c : alias) {
+        if (!std::isalnum(static_cast<unsigned char>(c)) && c != '-' && c != '_' && c != '.') {
+            c = '-';
+        }
+    }
+    while (!alias.empty() && (alias.front() == '-' || alias.front() == '.')) {
+        alias.erase(0, 1);
+    }
+    while (!alias.empty() && alias.back() == '-') {
+        alias.pop_back();
+    }
+    return alias.empty() ? "repository" : alias;
+}
+
+static int runAddRepo(const std::string& name, const std::string& url)
+{
+    try {
+        zypp::RepoInfo repo;
+        repo.setAlias(repoAlias(name, url));
+        repo.setName(name.empty() ? repo.alias() : name);
+        repo.setBaseUrl(zypp::Url(url));
+        repo.setEnabled(true);
+        repo.setAutorefresh(true);
+        zypp::RepoManager repoManager;
+        repoManager.addRepository(repo);
+    } catch (const zypp::Exception& e) {
+        std::cerr << e.asUserHistory() << std::endl;
+        return 1;
+    }
+    return 0;
+}
+
+static int runRemoveRepo(const std::string& alias)
+{
+    try {
+        zypp::RepoManager repoManager;
+        repoManager.removeRepository(repoManager.getRepositoryInfo(alias));
+    } catch (const zypp::Exception& e) {
+        std::cerr << e.asUserHistory() << std::endl;
+        return 1;
+    }
+    return 0;
+}
+
+static int runSetRepoEnabled(const std::string& alias, bool enabled)
+{
+    try {
+        zypp::RepoManager repoManager;
+        zypp::RepoInfo repo = repoManager.getRepositoryInfo(alias);
+        repo.setEnabled(enabled);
+        repoManager.modifyRepository(alias, repo);
+    } catch (const zypp::Exception& e) {
+        std::cerr << e.asUserHistory() << std::endl;
+        return 1;
+    }
+    return 0;
+}
+
 int main(int argc, char* argv[])
 {
     if (argc < 2) {
-        std::cerr << "Usage: glacier-packagemanager-rpm-helper --install|--remove|--upgrade|--upgrade-all|--update <package>" << std::endl;
+        std::cerr << "Usage: glacier-packagemanager-rpm-helper --install|--remove|--upgrade|--upgrade-all|--update <package>"
+                  << std::endl
+                  << "       glacier-packagemanager-rpm-helper --add-repo <name> <url>" << std::endl
+                  << "       glacier-packagemanager-rpm-helper --remove-repo|--enable-repo|--disable-repo <alias>"
+                  << std::endl;
         return 2;
     }
 
@@ -253,6 +321,15 @@ int main(int argc, char* argv[])
     }
     if (action == "--upgrade") {
         return runUpgrade(packageName);
+    }
+    if (action == "--add-repo" && argc > 3) {
+        return runAddRepo(packageName, argv[3]);
+    }
+    if (action == "--remove-repo") {
+        return runRemoveRepo(packageName);
+    }
+    if (action == "--enable-repo" || action == "--disable-repo") {
+        return runSetRepoEnabled(packageName, action == "--enable-repo");
     }
 
     std::cerr << "Unknown action: " << action << std::endl;

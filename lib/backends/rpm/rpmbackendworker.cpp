@@ -422,3 +422,34 @@ void RpmBackendWorker::doListRepositories()
     }
     emit listRepositoriesReady(repos);
 }
+
+void RpmBackendWorker::doAddRepository(const QString& url, const QString& name)
+{
+    if (runHelper({ QStringLiteral("--add-repo"), name, url }, tr("Adding repository %1").arg(name.isEmpty() ? url : name))) {
+        m_reposLoaded = false;
+    } else {
+        qWarning() << "Add repository failed" << url;
+    }
+    emit dbRefreshed();
+}
+
+void RpmBackendWorker::doRemoveRepository(const QString& id)
+{
+    if (runHelper({ QStringLiteral("--remove-repo"), id }, tr("Removing repository"))) {
+        m_reposLoaded = false;
+    } else {
+        qWarning() << "Remove repository failed" << id;
+    }
+    emit dbRefreshed();
+}
+
+void RpmBackendWorker::doSetRepositoryEnabled(const QString& id, bool enabled)
+{
+    const QString action = enabled ? QStringLiteral("--enable-repo") : QStringLiteral("--disable-repo");
+    if (runHelper({ action, id }, tr("Updating repository"))) {
+        m_reposLoaded = false;
+    } else {
+        qWarning() << "Set repository enabled failed" << id << enabled;
+    }
+    emit dbRefreshed();
+}
