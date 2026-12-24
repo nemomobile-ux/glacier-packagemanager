@@ -10,8 +10,8 @@ jobs:
     uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
     with:
       package: glacier-packagemanager
-      # The theme for the theme_icons test
-      extra-packages: nemo-theme-glacier
+      # The theme for the theme_icons test; qmltestrunner and the QtTest QML module for qml_transaction_notification
+      extra-packages: nemo-theme-glacier qt6-declarative-tools qt6-declarative-imports cmake(Qt6QuickTest)
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DENABLE_RPM_BACKEND=ON -DBUILD_TESTS=ON
         cmake --build build

@@ -6,3 +6,11 @@ endif()
 
 # The theme icons of the QML exist (needs nemo-theme-glacier)
 add_test(NAME theme_icons COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/theme-icons.sh ${CMAKE_SOURCE_DIR})
+
+# The progress notification of a transaction (qmltestrunner, a fake Nemo.Notifications)
+find_program(QMLTESTRUNNER qmltestrunner PATHS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib64/qt6/bin
+    /usr/lib/qt6/bin REQUIRED)
+add_test(NAME qml_transaction_notification
+    COMMAND ${QMLTESTRUNNER} -import ${CMAKE_CURRENT_SOURCE_DIR}/fake-notifications
+        -input ${CMAKE_CURRENT_SOURCE_DIR}/qml)
+set_tests_properties(qml_transaction_notification PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

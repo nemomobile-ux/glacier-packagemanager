@@ -11,5 +11,6 @@
         <file>pages/UpdatesPage.qml</file>
         <file>components/HistoryItemDelegate.qml</file>
         <file>components/PackageListDelegate.qml</file>
+        <file>components/TransactionNotification.qml</file>
     </qresource>
 </RCC>
