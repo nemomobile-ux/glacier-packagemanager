@@ -10,6 +10,11 @@ add_test(NAME theme_icons COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/theme-icons.sh ${C
 # The progress notification of a transaction (qmltestrunner, a fake Nemo.Notifications)
 find_program(QMLTESTRUNNER qmltestrunner PATHS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib64/qt6/bin
     /usr/lib/qt6/bin REQUIRED)
+
+# The package manager page of glacier-settings with a fake package database (qmltestrunner, Nemo.Controls)
+add_test(NAME qml_settings_page COMMAND ${QMLTESTRUNNER} -import ${CMAKE_CURRENT_SOURCE_DIR}/fake-settings
+    -input ${CMAKE_CURRENT_SOURCE_DIR}/qml-settings)
+set_tests_properties(qml_settings_page PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 add_test(NAME qml_transaction_notification
     COMMAND ${QMLTESTRUNNER} -import ${CMAKE_CURRENT_SOURCE_DIR}/fake-notifications
         -input ${CMAKE_CURRENT_SOURCE_DIR}/qml)

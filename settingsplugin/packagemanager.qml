@@ -24,7 +24,6 @@ import Nemo.Controls
 import Nemo.Dialogs
 import Nemo.Configuration
 
-import Glacier.Controls.Settings 1.0
 import Glacier.PackageManager 2.0
 
 Page {
@@ -72,8 +71,9 @@ Page {
                 width: parent.width
             }
 
-            RightCheckBox {
-                label: qsTr("Use mobile data")
+            CheckDelegate {
+                width: parent.width
+                text: qsTr("Use mobile data")
                 checked: connectionPolicyValue.value === "any"
                 onClicked: connectionPolicyValue.value = checked ? "any" : "wifiEthernet"
             }
