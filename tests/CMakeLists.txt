@@ -14,3 +14,7 @@ add_test(NAME qml_transaction_notification
     COMMAND ${QMLTESTRUNNER} -import ${CMAKE_CURRENT_SOURCE_DIR}/fake-notifications
         -input ${CMAKE_CURRENT_SOURCE_DIR}/qml)
 set_tests_properties(qml_transaction_notification PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# The pages of the app with a fake package database (qmltestrunner, Nemo.Controls)
+add_test(NAME qml_pages COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/qml-pages)
+set_tests_properties(qml_pages PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

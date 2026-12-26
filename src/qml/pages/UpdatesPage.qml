@@ -59,6 +59,7 @@ Page {
             id: startUpdateButton
             width: parent.width
             height: Theme.itemHeightExtraLarge
+            primary: true
 
             enabled: updatesListView.count > 0
             text: qsTr("Update all packages")
