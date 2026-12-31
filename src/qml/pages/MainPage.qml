@@ -79,6 +79,8 @@ Page {
 
             Label {
                 text: qsTr("Last actions:")
+                // No backend gives a history yet: the model of the old pamac plugin is not built
+                visible: historyListView.count > 0
                 width: parent.width
                 wrapMode: Text.WordWrap
                 font.bold: true
