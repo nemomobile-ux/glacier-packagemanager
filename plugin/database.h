@@ -75,13 +75,15 @@ signals:
 
 private:
     GlacierPMBackend* backendForRepo(const QString& repo) const;
+    void onSearchPackagesReady(const QVariantList& packages);
 
     QList<GlacierPMBackend*> m_backends;
     int m_transactionActiveCount = 0;
 
-    int m_searchGeneration = 0;
     int m_searchPending = 0;
     QVariantList m_searchResults;
+    QString m_searchQueued;
+    bool m_hasQueuedSearch = false;
 
     int m_updatesGeneration = 0;
     int m_updatesPending = 0;

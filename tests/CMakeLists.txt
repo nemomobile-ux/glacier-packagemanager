@@ -23,3 +23,19 @@ set_tests_properties(qml_transaction_notification PROPERTIES ENVIRONMENT "QT_QPA
 # The pages of the app with a fake package database (qmltestrunner, Nemo.Controls)
 add_test(NAME qml_pages COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/qml-pages)
 set_tests_properties(qml_pages PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# Searches while the user types: only the result of the last query is shown (a fake backend plugin)
+find_package(Qt6 COMPONENTS Test REQUIRED)
+add_library(fake-backend MODULE search/fakebackend.cpp search/fakebackend.h)
+set_target_properties(fake-backend PROPERTIES PREFIX "" OUTPUT_NAME rpm
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fake-backend)
+target_include_directories(fake-backend PRIVATE ${CMAKE_SOURCE_DIR}/lib)
+target_link_libraries(fake-backend PRIVATE Qt6::Core Glacier::PackageManager)
+add_executable(tst_search search/tst_search.cpp ${CMAKE_SOURCE_DIR}/plugin/database.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/database.h ${CMAKE_SOURCE_DIR}/plugin/packagemanagerdbus.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/packagemanagerdbus.h)
+target_include_directories(tst_search PRIVATE ${CMAKE_SOURCE_DIR}/plugin ${CMAKE_SOURCE_DIR}/lib)
+target_link_libraries(tst_search PRIVATE Qt6::Core Qt6::DBus Qt6::Test Glacier::PackageManager)
+add_dependencies(tst_search fake-backend)
+add_test(NAME search COMMAND tst_search)
+set_tests_properties(search PROPERTIES ENVIRONMENT "GLACIER_PM_BACKEND_DIR=${CMAKE_CURRENT_BINARY_DIR}/fake-backend")

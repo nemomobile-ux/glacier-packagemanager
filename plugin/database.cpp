@@ -47,6 +47,7 @@ DataBase::DataBase(QObject* parent)
                 }
             }
         });
+        connect(backend, &GlacierPMBackend::searchPackagesReady, this, &DataBase::onSearchPackagesReady);
         connect(backend, &GlacierPMBackend::emitAction, this, &DataBase::emitAction);
         connect(backend, &GlacierPMBackend::emitActionProgress, this, &DataBase::emitActionProgress);
     }
@@ -88,21 +89,36 @@ void DataBase::searchPackages(const QString& name)
         emit searchPackagesReady(QVariantList());
         return;
     }
-    const int gen = ++m_searchGeneration;
+    // One search at a time: a query typed meanwhile waits, and only the newest one runs next
+    if (m_searchPending > 0) {
+        m_searchQueued = name;
+        m_hasQueuedSearch = true;
+        return;
+    }
     m_searchPending = m_backends.size();
     m_searchResults.clear();
     for (GlacierPMBackend* backend : m_backends) {
-        connect(backend, &GlacierPMBackend::searchPackagesReady, this, [this, gen](QVariantList packages) {
-            if (gen != m_searchGeneration) {
-                return;
-            }
-            m_searchResults.append(packages);
-            m_searchPending--;
-            if (m_searchPending <= 0) {
-                emit searchPackagesReady(m_searchResults);
-            } }, Qt::SingleShotConnection);
         backend->searchPackages(name);
     }
+}
+
+void DataBase::onSearchPackagesReady(const QVariantList& packages)
+{
+    if (m_searchPending <= 0) {
+        return;
+    }
+    m_searchResults.append(packages);
+    m_searchPending--;
+    if (m_searchPending > 0) {
+        return;
+    }
+    if (m_hasQueuedSearch) {
+        // The results are for an older query: drop them and search for the newest one
+        m_hasQueuedSearch = false;
+        searchPackages(m_searchQueued);
+        return;
+    }
+    emit searchPackagesReady(m_searchResults);
 }
 
 void DataBase::getUpdates()
