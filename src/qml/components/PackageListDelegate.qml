@@ -28,7 +28,8 @@ ListViewItemWithActions {
     label: pkg.name
     description: pkg.description
     icon: calcIcon(pkg)
-    iconColorized: false
+    // A package icon keeps its colors; a theme icon is white and gets the text color
+    iconColorized: icon.startsWith("image://theme/")
 
     onClicked: {
         pageStack.push(Qt.resolvedUrl("../pages/PackageInfoPage.qml"), {item: pkg});
