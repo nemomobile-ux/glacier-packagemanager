@@ -118,6 +118,7 @@ Page {
 
     CustomDialog {
         id: addRepoDialog
+        inline: false
         headingText: qsTr("Add repository")
         acceptText: qsTr("Add")
         cancelText: qsTr("Cancel")
