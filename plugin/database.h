@@ -22,6 +22,7 @@
 
 #include <QList>
 #include <QObject>
+#include <QStringList>
 #include <QVariantList>
 #include <glacierpackage.h>
 #include <glacierpmbackend.h>
@@ -29,6 +30,7 @@
 class DataBase : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool dbusInitiated READ dbusInitiated NOTIFY dbusInitiatedChanged)
+    Q_PROPERTY(QStringList backendIds READ backendIds CONSTANT)
 public:
     explicit DataBase(QObject* parent = nullptr);
     ~DataBase();
@@ -42,6 +44,7 @@ public:
 
     bool dbusInitiated() const { return m_dbusInitiated; }
     void setDbusInitiated(bool v);
+    QStringList backendIds() const;
 
     Q_INVOKABLE void install(const QString& packageName, const QString& repo = QString());
     Q_INVOKABLE void remove(const QString& packageName, const QString& repo = QString());

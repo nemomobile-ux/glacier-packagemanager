@@ -67,6 +67,15 @@ void DataBase::setDbusInitiated(bool v)
     emit dbusInitiatedChanged();
 }
 
+QStringList DataBase::backendIds() const
+{
+    QStringList ids;
+    for (GlacierPMBackend* backend : m_backends) {
+        ids.append(backend->backendId());
+    }
+    return ids;
+}
+
 GlacierPMBackend* DataBase::backendForRepo(const QString& repo) const
 {
     if (repo.isEmpty()) {

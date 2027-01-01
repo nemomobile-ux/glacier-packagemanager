@@ -3,6 +3,8 @@ import QtQuick
 
 // Glacier.PackageManager.PackageDatabase of the tests: one repository, no PackageKit
 QtObject {
+    property var backendIds: ["rpm"]
+    property var added: []
     signal listRepositoriesReady(var repositories)
     signal dbRefreshed()
 
@@ -12,5 +14,7 @@ QtObject {
     }
     function setRepositoryEnabled(id, enabled, backend) {}
     function removeRepository(id, backend) {}
-    function addRepository(url, name, backend) {}
+    function addRepository(url, name, backend) {
+        added = [url, name, backend]
+    }
 }
