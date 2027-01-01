@@ -102,8 +102,10 @@ Page {
                 TextField {
                     id: repoBackendField
                     width: parent.width
+                    // Only a choice when more than one backend is installed
+                    visible: pkgDb.backendIds.length > 1
                     placeholderText: qsTr("Backend (apt/rpm)")
-                    text: "apt"
+                    text: pkgDb.backendIds.length > 0 ? pkgDb.backendIds[0] : ""
                 }
             }
         ]
