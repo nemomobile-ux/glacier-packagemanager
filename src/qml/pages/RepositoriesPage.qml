@@ -30,6 +30,7 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Repositories")
+        showBackButton: true
 
         tools: [
             ToolButton {
