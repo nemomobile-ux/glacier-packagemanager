@@ -48,6 +48,7 @@ DataBase::DataBase(QObject* parent)
             }
         });
         connect(backend, &GlacierPMBackend::searchPackagesReady, this, &DataBase::onSearchPackagesReady);
+        connect(backend, &GlacierPMBackend::getPackageReady, this, &DataBase::onGetPackageReady);
         connect(backend, &GlacierPMBackend::emitAction, this, &DataBase::emitAction);
         connect(backend, &GlacierPMBackend::emitActionProgress, this, &DataBase::emitActionProgress);
     }
@@ -182,46 +183,54 @@ void DataBase::getPackage(const QString& name, const QString& repo)
         emit getPackageReady(GlacierPackage());
         return;
     }
+    // One request at a time: the backend answers without the name, so a request made meanwhile waits its turn
+    PackageRequest request;
+    request.name = name;
+    request.repo = repo;
+    m_packageQueue.append(request);
+    if (m_packageQueue.size() == 1) {
+        startGetPackage();
+    }
+}
 
-    const int gen = ++m_packageGeneration;
+void DataBase::startGetPackage()
+{
+    const PackageRequest request = m_packageQueue.first();
     m_packageResult = GlacierPackage();
     m_packageFound = false;
 
-    GlacierPMBackend* target = backendForRepo(repo);
+    GlacierPMBackend* target = backendForRepo(request.repo);
     if (target) {
         m_packagePending = 1;
-        connect(target, &GlacierPMBackend::getPackageReady, this, [this, gen](GlacierPackage package) {
-            if (gen != m_packageGeneration) {
-                return;
-            }
-            if (!package.name.isEmpty()) {
-                m_packageResult = package;
-                m_packageFound = true;
-            }
-            m_packagePending--;
-            if (m_packagePending <= 0) {
-                emit getPackageReady(m_packageResult);
-            } }, Qt::SingleShotConnection);
-        target->getPackage(name);
+        target->getPackage(request.name);
         return;
     }
 
     m_packagePending = m_backends.size();
     for (GlacierPMBackend* backend : m_backends) {
-        connect(backend, &GlacierPMBackend::getPackageReady, this, [this, gen](GlacierPackage package) {
-            if (gen != m_packageGeneration) {
-                return;
-            }
-            if (!m_packageFound && !package.name.isEmpty()) {
-                m_packageResult = package;
-                m_packageFound = true;
-            }
-            m_packagePending--;
-            if (m_packagePending <= 0) {
-                emit getPackageReady(m_packageResult);
-            } }, Qt::SingleShotConnection);
-        backend->getPackage(name);
+        backend->getPackage(request.name);
     }
+}
+
+void DataBase::onGetPackageReady(const GlacierPackage& package)
+{
+    if (m_packagePending <= 0) {
+        return;
+    }
+    if (!m_packageFound && !package.name.isEmpty()) {
+        m_packageResult = package;
+        m_packageFound = true;
+    }
+    m_packagePending--;
+    if (m_packagePending > 0) {
+        return;
+    }
+    const GlacierPackage result = m_packageResult;
+    m_packageQueue.removeFirst();
+    if (!m_packageQueue.isEmpty()) {
+        startGetPackage();
+    }
+    emit getPackageReady(result);
 }
 
 QVariantMap DataBase::findPackageByFile(const QString& filePath)

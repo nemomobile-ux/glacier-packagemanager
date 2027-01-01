@@ -79,6 +79,8 @@ signals:
 private:
     GlacierPMBackend* backendForRepo(const QString& repo) const;
     void onSearchPackagesReady(const QVariantList& packages);
+    void startGetPackage();
+    void onGetPackageReady(const GlacierPackage& package);
 
     QList<GlacierPMBackend*> m_backends;
     int m_transactionActiveCount = 0;
@@ -96,7 +98,11 @@ private:
     int m_orphansPending = 0;
     QVariantList m_orphansResults;
 
-    int m_packageGeneration = 0;
+    struct PackageRequest {
+        QString name;
+        QString repo;
+    };
+    QList<PackageRequest> m_packageQueue;
     int m_packagePending = 0;
     GlacierPackage m_packageResult;
     bool m_packageFound = false;

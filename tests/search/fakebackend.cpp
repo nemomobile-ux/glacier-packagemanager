@@ -44,3 +44,15 @@ void FakeBackend::answerSearch(const QString& name)
     package.name = name;
     emit searchPackagesReady(QVariantList { QVariant::fromValue(package) });
 }
+
+void FakeBackend::getPackage(const QString& name)
+{
+    m_packages.append(name);
+}
+
+void FakeBackend::answerPackage(const QString& name)
+{
+    GlacierPackage package;
+    package.name = name;
+    emit getPackageReady(package);
+}

@@ -39,3 +39,13 @@ target_link_libraries(tst_search PRIVATE Qt6::Core Qt6::DBus Qt6::Test Glacier::
 add_dependencies(tst_search fake-backend)
 add_test(NAME search COMMAND tst_search)
 set_tests_properties(search PROPERTIES ENVIRONMENT "GLACIER_PM_BACKEND_DIR=${CMAKE_CURRENT_BINARY_DIR}/fake-backend")
+
+# Package requests made before the backend answers: each request gets its own package (the fake backend above)
+add_executable(tst_package package/tst_package.cpp ${CMAKE_SOURCE_DIR}/plugin/database.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/database.h ${CMAKE_SOURCE_DIR}/plugin/packagemanagerdbus.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/packagemanagerdbus.h)
+target_include_directories(tst_package PRIVATE ${CMAKE_SOURCE_DIR}/plugin ${CMAKE_SOURCE_DIR}/lib)
+target_link_libraries(tst_package PRIVATE Qt6::Core Qt6::DBus Qt6::Test Glacier::PackageManager)
+add_dependencies(tst_package fake-backend)
+add_test(NAME package COMMAND tst_package)
+set_tests_properties(package PROPERTIES ENVIRONMENT "GLACIER_PM_BACKEND_DIR=${CMAKE_CURRENT_BINARY_DIR}/fake-backend")
