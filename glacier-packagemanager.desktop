@@ -10,3 +10,6 @@ Name[de]=Pakete
 Name[pl]=Pakiety
 Name[ru]=Пакеты
 Name[uk]=Пакети
+
+[X-Sailjail]
+Sandboxing=Disabled
